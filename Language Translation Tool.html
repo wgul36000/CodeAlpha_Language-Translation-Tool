@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quick Translator</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #f4f7f6; display: flex; justify-content: center; padding: 50px; }
+        .container { background: white; padding: 30px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); width: 100%; max-width: 600px; }
+        h2 { color: #333; text-align: center; }
+        .controls { display: flex; gap: 10px; margin-bottom: 20px; }
+        select, textarea { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 16px; }
+        textarea { height: 150px; resize: none; margin-bottom: 15px; }
+        button { width: 100%; padding: 15px; background: #007bff; color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 18px; transition: 0.3s; }
+        button:hover { background: #0056b3; }
+        .output-box { margin-top: 20px; padding: 15px; background: #e9ecef; border-radius: 8px; min-height: 50px; position: relative; }
+        .copy-btn { position: absolute; right: 10px; top: 10px; font-size: 12px; cursor: pointer; background: #6c757d; color: white; padding: 5px 10px; border-radius: 4px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Language Translator</h2>
+    
+    <div class="controls">
+        <select id="sourceLang">
+            <option value="en-GB">English</option>
+            <option value="ur-PK">Urdu</option>
+            <option value="hi-IN">Hindi</option>
+            <option value="es-ES">Spanish</option>
+        </select>
+        <span>to</span>
+        <select id="targetLang">
+            <option value="ur-PK">Urdu</option>
+            <option value="en-GB">English</option>
+            <option value="fr-FR">French</option>
+            <option value="ar-SA">Arabic</option>
+        </select>
+    </div>
+
+    <textarea id="inputText" placeholder="Enter text here..."></textarea>
+    
+    <button onclick="translateText()">Translate Now</button>
+
+    <div class="output-box">
+        <span class="copy-btn" onclick="copyText()">Copy</span>
+        <p id="outputText">Your translation will appear here...</p>
+    </div>
+</div>
+
+<script>
+    async function translateText() {
+        const text = document.getElementById('inputText').value;
+        const source = document.getElementById('sourceLang').value;
+        const target = document.getElementById('targetLang').value;
+        const outputElement = document.getElementById('outputText');
+
+        if(!text) return alert("Please enter some text");
+
+        outputElement.innerText = "Translating...";
+
+        try {
+            // Using MyMemory Free API
+            const response = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${source}|${target}`);
+            const data = await response.json();
+            
+            outputElement.innerText = data.responseData.translatedText;
+        } catch (error) {
+            outputElement.innerText = "Error: Could not fetch translation.";
+            console.error(error);
+        }
+    }
+
+    function copyText() {
+        const text = document.getElementById('outputText').innerText;
+        navigator.clipboard.writeText(text);
+        alert("Text copied to clipboard!");
+    }
+</script>
+
+</body>
+</html>
